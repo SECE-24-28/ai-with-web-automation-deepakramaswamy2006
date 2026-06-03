@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A sleek local AI chatbot powered by Ollama — chat with your local LLMs privately and instantly." />
+  <title>Ollama Chat — Local AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background blobs -->
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a10 10 0 1 0 10 10"/>
+              <path d="M12 6v6l4 2"/>
+              <circle cx="18" cy="6" r="3" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <span class="logo-text">OllamaChat</span>
+        </div>
+        <button class="icon-btn" id="new-chat-btn" title="New chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Model Selector -->
+      <div class="model-section">
+        <label class="section-label" for="model-select">Model</label>
+        <div class="model-select-wrapper">
+          <svg class="model-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+          </svg>
+          <select id="model-select" class="model-select">
+            <option value="llama3.2:1b">llama3.2:1b ⚡</option>
+            <option value="llama3.1:8b">llama3.1:8b</option>
+            <option value="llama3:latest">llama3:latest</option>
+            <option value="phi:latest">phi:latest</option>
+            <option value="llama3.1:latest">llama3.1:latest</option>
+          </select>
+          <svg class="select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+      </div>
+
+
+
+
+      <!-- Chat history -->
+      <div class="history-section">
+        <div class="section-label">History</div>
+        <ul class="history-list" id="history-list">
+          <!-- populated by JS -->
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-indicator" id="status-indicator">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">Checking…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main Chat Area ── -->
+    <main class="chat-area">
+      <!-- Top bar -->
+      <header class="chat-header">
+        <button class="icon-btn" id="toggle-sidebar-btn" title="Toggle sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="chat-title" id="chat-title">New Conversation</div>
+        <button class="icon-btn danger-btn" id="clear-chat-btn" title="Clear chat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Messages -->
+      <div class="messages-container" id="messages-container">
+        <!-- Welcome state -->
+        <div class="welcome-screen" id="welcome-screen">
+          <div class="welcome-icon">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <h1 class="welcome-title">Chat with your local AI</h1>
+          <p class="welcome-subtitle">Running entirely on your machine — private, fast, and free.</p>
+          <div class="suggestion-chips" id="suggestion-chips">
+            <button class="chip" data-prompt="Explain quantum computing in simple terms">⚛️ Quantum Computing</button>
+            <button class="chip" data-prompt="Write a Python function to sort a list of dictionaries by a key">🐍 Python Snippet</button>
+            <button class="chip" data-prompt="Give me 5 tips for better sleep">😴 Sleep Tips</button>
+            <button class="chip" data-prompt="What are the key differences between REST and GraphQL?">🌐 REST vs GraphQL</button>
+          </div>
+        </div>
+        <!-- Messages injected here -->
+      </div>
+
+      <!-- Input area -->
+      <div class="input-area">
+        <div class="input-wrapper" id="input-wrapper">
+          <div class="input-top-row">
+            <textarea
+              id="user-input"
+              class="user-input"
+              placeholder="Message your AI… (Enter to send, Shift+Enter for new line)"
+              rows="1"
+              autofocus
+            ></textarea>
+            <button class="send-btn" id="send-btn" title="Send message" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+          <!-- Gemini-style mode selector -->
+          <div class="mode-selector-row" id="mode-selector-row">
+            <button class="mode-pill active" id="mode-chat" data-mode="chat">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              Chat
+            </button>
+            <button class="mode-pill" id="mode-image" data-mode="image">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              Generate image
+            </button>
+          </div>
+        </div>
+        <div class="input-footer">
+          <span id="char-count" class="char-count"></span>
+          <span class="input-hint">Powered by <strong>Ollama</strong> — running locally</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
